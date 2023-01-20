@@ -1,0 +1,180 @@
+# Use postgres/example user/password credentials
+version: '3.8'
+
+volumes:
+  database-data:
+  traefik-ssl-certs:
+    driver: local
+
+networks:
+  stack:
+    name: stack
+    external: false
+
+services:
+  database:
+    container_name: database
+    image: postgres
+    restart: unless-stopped
+    volumes:
+      - database-data:/var/lib/postgresql/data/
+    env_file: .env
+    networks:
+      - stack
+    ports:
+      - 5432:5432
+
+  web:
+    image: ghcr.io/calcom/web:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_WEBAPP_URL: ${NEXT_PUBLIC_WEBAPP_URL}
+        NEXT_PUBLIC_LICENSE_CONSENT: ${NEXT_PUBLIC_LICENSE_CONSENT}
+        CALCOM_TELEMETRY_DISABLED: ${CALCOM_TELEMETRY_DISABLED}
+        NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+        NEXTAUTH_URL: ${NEXTAUTH_URL}
+        CALENDSO_ENCRYPTION_KEY: ${CALENDSO_ENCRYPTION_KEY}
+        DATABASE_URL: ${DATABASE_URL}
+        NEXT_PUBLIC_IS_E2E: ${NEXT_PUBLIC_IS_E2E}
+      network: stack
+    restart: unless-stopped
+    networks:
+      - stack
+    ports:
+      - 3000:3000
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATABASE_HOST}/${POSTGRES_DB}
+    depends_on:
+      - database
+    labels:
+      traefik.enable: true
+      traefik.docker.network: stack
+      traefik.http.routers.cal-web.entrypoints: 'web'
+      traefik.http.routers.cal-web.rule: Host(`cal.docker.localhost`)
+      traefik.http.routers.cal-web.service: cal-web-service
+      traefik.http.services.cal-web-service.loadbalancer.server.port: 3000
+
+  api:
+    image: ghcr.io/calcom/api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+      args:
+        NEXT_PUBLIC_WEBAPP_URL: ${NEXT_PUBLIC_WEBAPP_URL}
+        API_KEY_PREFIX: ${API_KEY_PREFIX}
+        DATABASE_URL: ${DATABASE_URL}
+        NEXTAUTH_URL: ${NEXTAUTH_URL}
+        NEXT_PUBLIC_IS_E2E: ${NEXT_PUBLIC_IS_E2E}
+      network: stack
+    restart: unless-stopped
+    networks:
+      - stack
+    ports:
+      - 3002:3002
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATABASE_HOST}/${POSTGRES_DB}
+    depends_on:
+      - database
+    labels:
+      traefik.enable: true
+      traefik.docker.network: stack
+      traefik.http.routers.cal-api.entrypoints: 'web'
+      traefik.http.routers.cal-api.rule: Host(`api.cal.docker.localhost`)
+      traefik.http.routers.cal-api.service: cal-api-service
+      traefik.http.services.cal-api-service.loadbalancer.server.port: 3002
+
+# Optional use of Prisma Studio. In production, comment out or remove the section below to prevent unwanted access to your database.
+  studio:
+    image: ghcr.io/calcom/web:latest
+    restart: unless-stopped
+    networks:
+      - stack
+    ports:
+      - 5555:5555
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATABASE_HOST}/${POSTGRES_DB}
+    depends_on:
+      - database
+    command:
+      - npx
+      - prisma
+      - studio
+    labels:
+      traefik.enable: true
+      traefik.docker.network: stack
+      traefik.http.routers.studio.entrypoints: 'web'
+      traefik.http.routers.studio.rule: Host(`studio.docker.localhost`)
+      traefik.http.routers.studio.service: studio-service
+      traefik.http.services.studio-service.loadbalancer.server.port: 5555
+# END SECTION: Optional use of Prisma Studio.
+
+  swagger:
+    image: swaggerapi/swagger-ui
+    environment:
+      URL: '//api.cal.docker.localhost/docs'
+    ports:
+      - 3003:8080
+    networks:
+      - stack
+    labels:
+      traefik.enable: true
+      traefik.docker.network: stack
+      traefik.http.routers.swagger.entrypoints: 'web'
+      traefik.http.routers.swagger.rule: Host(`swagger.docker.localhost`)
+      traefik.http.routers.swagger.service: swagger-service
+      traefik.http.services.swagger-service.loadbalancer.server.port: 8080
+
+  traefik:
+    image: traefik:latest
+    command: 
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--api.insecure"
+      - "--providers.docker"
+      - "--providers.docker.exposedbydefault=false"
+      - "--serversTransport.insecureSkipVerify=true"
+      - "--tracing.serviceName=tracing"
+      - "--tracing.jaeger.samplingParam=1"
+      - "--tracing.jaeger.samplingServerURL=http://jaeger:5778/sampling"
+      - "--tracing.jaeger.samplingType=const"
+      - "--tracing.jaeger.localAgentHostPort=jaeger:6831"
+
+    ports:
+      - "8001:80" # web port 3001
+      - "8443:443" # https
+      - "8080:8080" # admin port 8080 (ie. http://localhost:8080/)
+    # Known docker windows issue: Must set env var in console: `> COMPOSE_CONVERT_WINDOWS_PATHS=1` or In powershell: `> $Env:COMPOSE_CONVERT_WINDOWS_PATHS=1`
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - traefik-ssl-certs:/ssl-certs
+    networks:
+      - stack
+    links:
+      - jaeger
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    environment:
+      COLLECTOR_ZIPKIN_HTTP_PORT: 9411
+    ports:
+      - "5775:5775/udp"
+      - "6831:6831/udp"
+      - "6832:6832/udp"
+      - "5778:5778"
+      - "16686:16686"
+      - "14268:14268"
+      - "9411:9411"
+    labels:
+      traefik.enable: true
+      traefik.docker.network: stack
+      traefik.http.routers.jaeger.rule: Host(`jaeger.docker.localhost`)
+      traefik.http.routers.jaeger.entrypoints: web
+      traefik.http.routers.jaeger.service: jaeger
+      traefik.http.services.jaeger.loadbalancer.server.port: 16686
+    networks:
+      - stack
