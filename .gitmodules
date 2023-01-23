@@ -1,6 +1,4 @@
-[submodule "docker-build/cal.com"]
-	path = docker-build/cal.com
-	url = https://www.github.com/calcom/cal.com
-[submodule "docker-build/calcom"]
+[submodule "calcom"]
 	path = docker-build/calcom
-	url = https://www.github.com/calcom/cal.com
+	url = https://github.com/calcom/cal.com.git
+	branch = main
