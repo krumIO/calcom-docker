@@ -16,27 +16,47 @@
 
     `git submodule update calcom`
 
+### Troubleshooting
+
+* To remove the submodule run
+
+    `git submodule deinit calcom`
+
 ## Steps to build Cal.com API (calcom/api)
+
+<b>NOTE! These steps require usage of SSH key authentication, and access to the calcom/api repository!</b>
 
 1. Create and/or update a `.env` file in this directory by copying and renaming the `.env.example` file with your own values.
 
 2. Init and saturate the cal.com submodule (steps above)
 
-3. Navigate to the calcom/apps subfolder
+3. Navigate to the calcom subfolder
 
 4. Initialize the api submodule using
 
-    `git submodule init api`
+    `./git-setup.sh api`
 
-5. Saturate the submodule using
+5. Navigate back to this subfolder (/docker-build)
 
-    `git submodule update api`
-
-6. Navigate back to this subfolder (/docker-build)
-
-7. Build the image
+6. Build the image
 
     `docker-compose build api`
+
+### Troubleshooting
+
+* "You don't have access to: 'api' module." - This suggests the SSH git authentication was not successful
+
+    * If you do not have access to calcom/api, you must request access with your Cal.com EE Support contact
+
+    * If you DO have access, make sure SSH authentation is set up properly on your machine.
+
+* Creating a local SSH key and adding it to the ssh-agent
+
+    * https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent?platform=linux
+
+* Adding your keypair to your github account
+
+    * https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account
 
 ## Steps to run your built images locally
 
