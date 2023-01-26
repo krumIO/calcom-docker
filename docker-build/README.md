@@ -4,7 +4,7 @@
 
 1. Create and/or update a `.env` file in this directory by copying and renaming the `.env.example` file with your own values.
 
-2. Check out the repository
+2. Check out this repository
 
 3. Navigate to this folder
 
