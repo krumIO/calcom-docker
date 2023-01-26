@@ -24,7 +24,9 @@
 
 ## Steps to build Cal.com API (calcom/api)
 
-<b>NOTE! These steps require usage of SSH key authentication, and access to the calcom/api repository!</b>
+<b>NOTE! These steps require usage of SSH key authentication, and access to the calcom/api repository!</b><br/>
+Find steps for managing an SSH key with your local machine and Github here: <br/>
+https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent
 
 1. Create and/or update a `.env` file in this directory by copying and renaming the `.env.example` file with your own values.
 
