@@ -110,7 +110,7 @@ jobs:
         with:
           # working directory is not respected in non-"run" commands https://github.com/docker/build-push-action/issues/327
           context: ./docker-build
-          file: Dockerfile.api
+          file: docker-build/Dockerfile.api
           # push: ${{ github.event_name != 'pull_request' }}
           push: false
           platforms: linux/amd64
