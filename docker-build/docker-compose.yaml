@@ -25,7 +25,7 @@ services:
       - 5432:5432
 
   web:
-    image: ghcr.io/calcom/web:latest
+    image: ghcr.io/calcom/cal.com:main
     build:
       context: .
       dockerfile: Dockerfile
@@ -58,7 +58,7 @@ services:
       traefik.http.services.cal-web-service.loadbalancer.server.port: 3000
 
   api:
-    image: ghcr.io/calcom/api:latest
+    image: ghcr.io/calcom/api:main
     build:
       context: .
       dockerfile: Dockerfile.api
