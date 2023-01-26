@@ -16,7 +16,7 @@ ENV NEXT_PUBLIC_WEBAPP_URL=http://NEXT_PUBLIC_WEBAPP_URL_PLACEHOLDER \
     CALENDSO_ENCRYPTION_KEY=${CALENDSO_ENCRYPTION_KEY} \
     NODE_OPTIONS=--max-old-space-size=${MAX_OLD_SPACE_SIZE}
 
-COPY calcom/package.json calcom/yarn.lock calcom/jest.config.ts calcom/turbo.json calcom/.eslintrc.js calcom/.prettierignore calcom/.prettierrc.js calcom/git-init.sh calcom/git-setup.sh ./
+COPY calcom/package.json calcom/app.json calcom/.eslintrc.js calcom/yarn.lock calcom/jest.config.ts calcom/turbo.json calcom/.eslintrc.js calcom/.prettierignore calcom/.prettierrc.js calcom/git-init.sh calcom/git-setup.sh ./
 COPY calcom/apps/web ./apps/web
 COPY calcom/apps/api ./apps/api
 COPY calcom/packages ./packages
@@ -26,7 +26,8 @@ RUN yarn global add turbo && \
     turbo prune --scope=@calcom/api --docker && \
     yarn install
 
-RUN yarn turbo run build --filter=@calcom/api
+RUN yarn turbo run build --scope=@calcom/api --include-dependencies --no-deps
+# RUN yarn turbo run build --filter=@calcom/api
 
 FROM node:16 as runner
 
