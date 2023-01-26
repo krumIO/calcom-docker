@@ -43,7 +43,7 @@ To use this option, please see the instructions here: [Docker Compose](./docker-
 
 For folks with self-managed or managed infrastructure based on kubernetes, we have provided a Helm example.
 
-To use this option, please see the instructions her: [Helm](./helm/README.md)
+To use this option, please see the instructions here: [Helm](./helm/README.md)
 
 ## Instructions
 
