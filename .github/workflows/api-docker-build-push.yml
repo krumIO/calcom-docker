@@ -91,10 +91,14 @@ jobs:
       # Temporarily disable ARM build due to runner performance issues
 #       - name: Set up QEMU
 #         uses: docker/setup-qemu-action@v2
-
       - name: Start database
         run: |
           docker compose up -d database
+
+      - name: Debug print
+        run: |
+          pwd
+          ls -a
           
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
