@@ -47,6 +47,7 @@ jobs:
           git submodule update --init
 
       - name: Include API submodule
+        working-directory: docker-build/calcom
         run: |
           ./git-setup.sh api
 
