@@ -46,6 +46,11 @@ jobs:
         run: |
           git submodule update --init
 
+      - name: Use SSH key with API repo access
+        uses: webfactory/ssh-agent@v0.7.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
       - name: Include API submodule
         working-directory: docker-build/calcom
         run: |
