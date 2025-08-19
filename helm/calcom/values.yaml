@@ -1,0 +1,282 @@
+# Default values for calcom.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+image:
+  repository: calcom.docker.scarf.sh/calcom/cal.com
+  pullPolicy: Always
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 80
+containerPort: 3000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+- name: ANALYZE
+  value: "false"
+- name: BUILD_ID
+  value: ""
+- name: BUILD_STANDALONE
+  value: "true"
+- name: CALCOM_APP_CREDENTIAL_ENCRYPTION_KEY
+  value: ""
+- name: CALCOM_ENV
+  value: "production"
+- name: CALCOM_LICENSE_KEY
+  value: ""
+- name: CALENDSO_ENCRYPTION_KEY
+  value: "abcdefghjnmkljhjklmnhjklkmnbhjui"
+- name: CI
+  value: "0"
+- name: CRON_API_KEY
+  value: "0cc0e6c35519bba620c9360cfe3e68d0"
+- name: CRON_ENABLE_APP_SYNC
+  value: "false"
+- name: CRON_SECRET
+  value: ""
+- name: CSP_POLICY
+  value: "strict"
+- name: DAILY_API_KEY
+  value: "MOCK_DAILY_API_KEY"
+- name: DAILY_WEBHOOK_SECRET
+  value: ""
+- name: DATABASE_DIRECT_URL
+  value: "postgresql://postgres:@localhost:5450/calendso"
+- name: DATABASE_URL
+  value: "postgresql://postgres:@localhost:5450/calendso"
+- name: E2E_DEV_SERVER
+  value: "0"
+- name: E2E_TEST_APPLE_CALENDAR_EMAIL
+  value: ""
+- name: E2E_TEST_APPLE_CALENDAR_PASSWORD
+  value: ""
+- name: E2E_TEST_OIDC_CLIENT_ID
+  value: ""
+- name: E2E_TEST_OIDC_CLIENT_SECRET
+  value: ""
+- name: E2E_TEST_OIDC_PROVIDER_DOMAIN
+  value: ""
+- name: E2E_TEST_OIDC_USER_EMAIL
+  value: ""
+- name: E2E_TEST_OIDC_USER_PASSWORD
+  value: ""
+- name: E2E_TEST_SAML_ADMIN_EMAIL
+  value: ""
+- name: E2E_TEST_SAML_ADMIN_PASSWORD
+  value: ""
+- name: EMAIL_FROM
+  value: "notifications@yourselfhostedcal.com"
+- name: GOOGLE_API_CREDENTIALS
+  value: "{}"
+- name: GOOGLE_LOGIN_ENABLED
+  value: "false"
+- name: INTEGRATION_TEST_MODE
+  value: ""
+- name: INTERCOM_SECRET
+  value: ""
+- name: MOCK_PAYMENT_APP_ENABLED
+  value: ""
+- name: NEXTAUTH_SECRET
+  value: ""
+- name: NEXTAUTH_URL
+  value: "" # `${process.env.NEXT_PUBLIC_WEBAPP_URL}/api/auth`, http://localhost:3000
+- name: NEXT_PUBLIC_API_V2_URL
+  value: "" # <insert>/api/v2/
+- name: NEXT_PUBLIC_BODY_SCRIPTS
+  value: ""
+- name: NEXT_PUBLIC_CALCOM_VERSION
+  value: ""
+- name: NEXT_PUBLIC_CLOUDFLARE_USE_TURNSTILE_IN_BOOKER
+  value: "0"
+- name: NEXT_PUBLIC_DISABLE_SIGNUP
+  value: "true"
+- name: NEXT_PUBLIC_DUB_PROGRAM_ID
+  value: ""
+- name: NEXT_PUBLIC_EMBED_LIB_URL
+  value: "" # http://localhost:3000/embed/embed.js
+- name: NEXT_PUBLIC_GTM_ID
+  value: ""
+- name: NEXT_PUBLIC_HEAD_SCRIPTS
+  value: ""
+- name: NEXT_PUBLIC_IS_E2E
+  value: ""
+- name: NEXT_PUBLIC_LICENSE_CONSENT
+  value: ""
+- name: NEXT_PUBLIC_LOGGER_LEVEL
+  value: "1"
+- name: NEXT_PUBLIC_ORG_SELF_SERVE_ENABLED
+  value: "1"
+- name: NEXT_PUBLIC_PLAIN_CHAT_EXCLUDED_PATHS
+  value: ""
+- name: NEXT_PUBLIC_PLAIN_CHAT_ID
+  value: "test-chat-id"
+- name: NEXT_PUBLIC_SENTRY_DSN
+  value: ""
+- name: NEXT_PUBLIC_SENTRY_DSN_CLIENT
+  value: ""
+- name: NEXT_PUBLIC_SINGLE_ORG_MODE_ENABLED
+  value: "1"
+- name: NEXT_PUBLIC_SINGLE_ORG_SLUG
+  value: "orgSlug"
+- name: NEXT_PUBLIC_STRIPE_PUBLIC_KEY
+  value: ""
+- name: NEXT_PUBLIC_WEBAPP_URL
+  value: "" # https://${process.env.VERCEL_URL}, http://localhost:3000
+- name: NEXT_PUBLIC_WEBSITE_PRIVACY_POLICY_URL
+  value: ""
+- name: NEXT_PUBLIC_WEBSITE_TERMS_URL
+  value: ""
+- name: NEXT_PUBLIC_WEBSITE_URL
+  value: "" # process.env.NEXT_PUBLIC_WEBAPP_URL, http://localhost:3000
+- name: NEXT_RUNTIME
+  value: "nodejs"
+- name: NODE_ENV
+  value: "production"
+- name: ORGANIZATIONS_ENABLED
+  value: "1"
+- name: PAYMENT_FEE_FIXED
+  value: ""
+- name: PAYMENT_FEE_PERCENTAGE
+  value: ""
+- name: PLAIN_API_KEY
+  value: ""
+- name: PLAIN_API_URL
+  value: "https://api.plain.com/v1"
+- name: PLAIN_CHAT_HMAC_SECRET_KEY
+  value: "test-secret"
+- name: PLAIN_HMAC_SECRET_KEY
+  value: ""
+- name: PLAYWRIGHT_TEST_BASE_URL
+  value: ""
+- name: SAML_ADMINS
+  value: ""
+- name: SAML_DATABASE_URL
+  value: ""
+- name: SENTRY_DEBUG
+  value: ""
+- name: SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE
+  value: "0.0"
+- name: SENTRY_REPLAYS_SESSION_SAMPLE_RATE
+  value: "0.0"
+- name: SENTRY_SAMPLE_RATE
+  value: "1.0"
+- name: SENTRY_TRACES_SAMPLE_RATE
+  value: "0.0"
+- name: STRIPE_CLIENT_ID
+  value: ""
+- name: STRIPE_PRIVATE_KEY
+  value: ""
+- name: STRIPE_WEBHOOK_SECRET
+  value: "MOCK_STRIPE_WEBHOOK_SECRET"
+- name: STRIPE_WEBHOOK_SECRET_APPS
+  value: ""
+- name: UNKEY_ROOT_KEY
+  value: ""
+- name: VERCEL_ENV
+  value: ""
+- name: VERCEL_URL
+  value: ""
+
+
+
+apiV2:
+  enabled: false
+
+postgresql:
+  # custom property to include or exclude a postgresql installation
+  enabled: true
+  # primary:
+  #   persistence:
+  #     enabled: false
+  #     storageClass: ""
+  #     accessModes:
+  #       - ReadWriteOnce
+  #     size: 8Gi
+  # auth:
+  #   postgresPassword: ""
+  #   username: ""
+  #   password: ""
+  #   database: ""
+  #   existingSecret: postgresql-secret
+  #   secretKeys:
+  #     adminPasswordKey: "postgres-password"
+  #     userPasswordKey: "db-user-password"
+  #     replicationPasswordKey: "replication-password"
+
+prisma-studio:
+  enabled: false
+  image:
+    repository: calcom.docker.scarf.sh/calcom/cal.com
+    pullPolicy: Always
+    tag: "latest"
+  containerPort: 5555
